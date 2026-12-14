@@ -1,0 +1,23 @@
+name: Dependency security
+
+on:
+  schedule:
+    - cron: '55 5 * * *'
+      timezone: Europe/Zurich
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Resolve dependencies without installing packages
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Audit npm dependencies
+        run: npm audit --package-lock-only --include=dev --ignore-scripts
